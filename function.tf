@@ -38,6 +38,8 @@ resource "azurerm_storage_account" "fct_app_storage" {
   account_tier                    = "Standard"
   account_replication_type        = "LRS"
   allow_nested_items_to_be_public = false
+  shared_access_key_enabled       = false
+  local_user_enabled              = false
 }
 
 resource "azurerm_storage_container" "state_container" {
@@ -69,8 +71,8 @@ resource "azurerm_linux_function_app" "function_app" {
   resource_group_name = azurerm_resource_group.main.name
   service_plan_id     = azurerm_service_plan.hosting_plan.id
 
-  storage_account_name       = azurerm_storage_account.fct_app_storage.name
-  storage_account_access_key = azurerm_storage_account.fct_app_storage.primary_access_key
+  storage_account_name          = azurerm_storage_account.fct_app_storage.name
+  storage_uses_managed_identity = true
 
   identity {
     type = "SystemAssigned"
@@ -108,6 +110,28 @@ resource "azurerm_linux_function_app" "function_app" {
   depends_on = [
     null_resource.build_container_image
   ]
+}
+
+####################################################
+# RBAC - FUNCTION APP ACCESS TO STORAGE ACCOUNT
+####################################################
+
+resource "azurerm_role_assignment" "function_app_storage_blob_data_owner" {
+  scope                = azurerm_storage_account.fct_app_storage.id
+  role_definition_name = "Storage Blob Data Owner"
+  principal_id         = azurerm_linux_function_app.function_app.identity[0].principal_id
+}
+
+resource "azurerm_role_assignment" "function_app_storage_table_data_contributor" {
+  scope                = azurerm_storage_account.fct_app_storage.id
+  role_definition_name = "Storage Table Data Contributor"
+  principal_id         = azurerm_linux_function_app.function_app.identity[0].principal_id
+}
+
+resource "azurerm_role_assignment" "function_app_storage_queue_data_contributor" {
+  scope                = azurerm_storage_account.fct_app_storage.id
+  role_definition_name = "Storage Queue Data Contributor"
+  principal_id         = azurerm_linux_function_app.function_app.identity[0].principal_id
 }
 
 ####################################################
