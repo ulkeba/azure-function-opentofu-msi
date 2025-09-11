@@ -6,6 +6,7 @@ provider "azurerm" {
   subscription_id                 = var.azure_subscription_id
   resource_provider_registrations = "core"
 
+  storage_use_azuread = true
 
   features {
     resource_group {

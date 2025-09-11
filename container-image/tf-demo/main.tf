@@ -1,5 +1,6 @@
 provider "azurerm" {
-  subscription_id                 = var.azure_subscription_id
+  subscription_id     = var.azure_subscription_id
+  storage_use_azuread = true
 }
 
 terraform {
@@ -24,5 +25,6 @@ data "terraform_remote_state" "shared" {
     storage_account_name = var.backend_storage_account_name
     container_name       = var.backend_container_name
     key                  = var.backend_key
+    use_azuread_auth     = true
   }
 }
